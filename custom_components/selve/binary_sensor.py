@@ -2,6 +2,7 @@ from .const import DOMAIN, via_gateway
 import logging
 import asyncio
 from selve import Selve, PortError
+from selve.util.protocol import DayMode
 
 from homeassistant.const import CONF_PORT
 from homeassistant.components.binary_sensor import (
@@ -27,7 +28,8 @@ BINARY_SENSORS_TYPES: tuple[BinarySensorEntityDescription, ...] = (
     BinarySensorEntityDescription(
         key="unreachable",
         name="Unreachable",
-        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        # not CONNECTIVITY: there "on" would mean connected
+        device_class=BinarySensorDeviceClass.PROBLEM,
     ),
     BinarySensorEntityDescription(
         key="overload",
@@ -86,9 +88,6 @@ class SelveSensor(BinarySensorEntity):
         self._name = f"{str(self.selve_device.name)}  {description.name}"
         self.selve = selve
         self.description = description
-
-        self._unit_of_measurement = None
-        self._state = None
 
     async def async_added_to_hass(self) -> None:
         """Run when this Entity has been added to HA."""
@@ -167,24 +166,29 @@ class SelveSensor(BinarySensorEntity):
         return self.selve_device.communicationType.name == "IVEO"
 
     @property
-    def state(self):
+    def is_on(self) -> bool | None:
         """Return the state of the sensor.
 
-        The return type of this call depends on the attribute that
-        is configured.
+        Overriding ``state`` instead leaked raw values ("True", "DayMode.DAY")
+        into HA, so nothing waiting for "on"/"off" ever triggered.
         """
-        return getattr(self.selve_device, self.description.key, None)
+        value = getattr(self.selve_device, self.description.key, None)
+        if value is None or value is DayMode.UNKOWN:
+            return None
+        if isinstance(value, DayMode):
+            return value is DayMode.DAY
+        return bool(value)
 
     @property
     def device_class(self):
         return self.description.device_class if self.description.device_class else None
 
     @property
-    def unit_of_measurement(self) -> str:
-        """Get the unit of measurement."""
-        return self._unit_of_measurement
-
-    @property
     def extra_state_attributes(self):
         """Return the state attributes of the device."""
-        return {"selve_device_id": self.selve_device.id}
+        attributes = {"selve_device_id": self.selve_device.id}
+        value = getattr(self.selve_device, self.description.key, None)
+        if isinstance(value, DayMode):
+            # on/off can't express dawn and dusk
+            attributes["day_mode"] = value.name
+        return attributes

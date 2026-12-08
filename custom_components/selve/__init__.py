@@ -183,8 +183,8 @@ class SelveGateway(object):
 
         self.controller.register_event_callback(self._event_callback)
 
-        hass.async_create_task(
-            hass.config_entries.async_forward_entry_setups(self.config_entry, ["cover", "binary_sensor", "sensor"])
+        await hass.config_entries.async_forward_entry_setups(
+            self.config_entry, ["cover", "binary_sensor", "sensor"]
         )
 
         # Gateway

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.3.20] - 2026-12-08
+
+### Fixed
+- **Binary sensors report `on`/`off`**: they wrote raw library values (`True`, `False`, `DayMode.DAY`) as their state, so automations waiting for `on` (e.g. wind alarm) never triggered. **Automations or templates that worked around this by checking for `True`/`False` need to be changed to `on`/`off`.** "Day Mode" is `on` during the day, `off` at night, dawn and dusk; the exact value is in the new `day_mode` attribute.
+- "Unreachable" uses the device class `problem` instead of `connectivity`, where `on` means *connected* - the opposite of what the sensor reports.
+- Entry setup waits for its platforms. Forwarding them in a background task made Home Assistant raise an error when they took longer than the rest of the setup.
+
 ## [3.3.19] - 2026-10-13
 
 ### Fixed

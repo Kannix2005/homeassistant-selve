@@ -9,7 +9,7 @@
     "requirements": [
         "python-selve-new==2.5.20"
     ],
-    "version": "3.3.19",
+    "version": "3.3.20",
     "iot_class": "local_polling",
     "config_flow": true,
     "loggers": [

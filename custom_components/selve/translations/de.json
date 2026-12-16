@@ -25,62 +25,69 @@
     },
     "options": {
         "step": {
-          "init": {
-            "title": "Selve Einstellungen",
-            "description": "",
-            "data": {
-              "port": "Port",
-              "open_close_fix": "Auf/Zu Korrektur"
-            },
-            "data_description": {
-              "port": "Serieller Port (z.B. /dev/ttyUSB0) oder Socket-URL (z.B. socket://192.168.1.10:6638)",
-              "open_close_fix": "Positionswerte an den Grenzen korrigieren: Werte von 0-1% werden als vollständig geschlossen (0%) und 99-100% als vollständig geöffnet (100%) gemeldet. Nützlich wenn Abdeckungen 99 statt 100 bei vollständig geöffnet oder 1 statt 0 bei vollständig geschlossen melden."
+            "init": {
+                "title": "Selve Einstellungen",
+                "description": "",
+                "data": {
+                    "port": "Port",
+                    "open_close_fix": "Auf/Zu Korrektur"
+                },
+                "data_description": {
+                    "port": "Serieller Port (z.B. /dev/ttyUSB0) oder Socket-URL (z.B. socket://192.168.1.10:6638)",
+                    "open_close_fix": "Positionswerte an den Grenzen korrigieren: Werte von 0-1% werden als vollständig geschlossen (0%) und 99-100% als vollständig geöffnet (100%) gemeldet. Nützlich wenn Abdeckungen 99 statt 100 bei vollständig geöffnet oder 1 statt 0 bei vollständig geschlossen melden."
+                }
             }
-          }
+        },
+        "error": {
+            "cannot_connect": "Verbindung zum Gateway fehlgeschlagen. Port prüfen und erneut versuchen.",
+            "invalid_port": "Stick nicht gefunden oder falscher Port angegeben.",
+            "port_in_use": "Dieser Port wird bereits von einem anderen Selve-Eintrag verwendet."
+        },
+        "abort": {
+            "reconfigure_successful": "Port geändert, die Integration wird neu geladen."
         }
     },
     "selector": {
         "function": {
-          "options":{
-            "SELECT": "Mit dieser Funktion wird dem Aktor mitgeteilt eine Signalisierungsfahrt durchzuführen. Bei z.B. Motoren ist dies ein kurzes Zucken.",
-            "INSTALL": "Mit dieser Funktion wird dem Aktor mitgeteilt den Installationsmodus neu zu starten. Damit kann der Aktor von anderen commeo Sender wieder gefunden werden, ohne ihn vom Netz trennen zu müssen.",
-            "SENSOR": "Mit dieser Funktion kann der Aktor in den Sensorlernmodus versetzt werden, um einen Sensor im Aktor einlernen zu können.",
-            "MANPROG": "Die manuelle Endlageneinstellung im Aktor wird gestartet.",
-            "AUTOPROG": "Die automatische Endlageneinstellung im Aktor wird gestartet.",
-            "STOREPOSITION": "In der manuellen Endlageneinstellung wird diese Funktion zum Speichern der Endlagen genutzt.",
-            "DRIVEUP": "Während der Endlageneinstellung kann mit dieser Funktion der Aktor im Totmannbetrieb aufgefahren werden.",
-            "DRIVEDOWN": "Während der Endlageneinstellung kann mit dieser Funktion der Aktor im Totmannbetrieb abgefahren werden.",
-            "KEYRELEASE": "Während der Endlageneinstellung befinden sich die Aktor im Totmannbetrieb, so dass mit dieser Funktion die Fahrt unterbrochen werden muss.",
-            "DRIVESTOP": "Während der Endlageneinstellung kann mit Hilfe eines direkten Stops der Aktor ebenfalls gestoppt werden."
-          }
-        },
-        
-        "type": {
-            "options":{
-              "UNKNOWN": "Unbekannt",
-              "SHUTTER": "Rollladen",
-              "BLIND": "Jalousie",
-              "AWNING": "Markise",
-              "SWITCH": "Schaltaktor",
-              "DIMMER": "Dimmer",
-              "NIGHT_LIGHT": "Nachtlicht Aktor",
-              "DRAWN_LIGHT": "Dämmerlicht Aktor",
-              "HEATING": "Heizung",
-              "COOLING": "Kühlgerät",
-              "SERVICE": "Service",
-              "PARAM": "Parameter",
-              "DEVICE": "Gerät",
-              "SENSOR": "Sensor",
-              "SENSIM": "Sensor Simulation",
-              "SENDER": "Sender",
-              "GROUP": "Gruppe",
-              "COMMAND": "Befehl",
-              "EVENT": "Ereignis",
-              "IVEO": "Iveo",
-              "COMMEO": "Commeo",
-              "FIRMWARE": "Firmware"
+            "options": {
+                "SELECT": "Mit dieser Funktion wird dem Aktor mitgeteilt eine Signalisierungsfahrt durchzuführen. Bei z.B. Motoren ist dies ein kurzes Zucken.",
+                "INSTALL": "Mit dieser Funktion wird dem Aktor mitgeteilt den Installationsmodus neu zu starten. Damit kann der Aktor von anderen commeo Sender wieder gefunden werden, ohne ihn vom Netz trennen zu müssen.",
+                "SENSOR": "Mit dieser Funktion kann der Aktor in den Sensorlernmodus versetzt werden, um einen Sensor im Aktor einlernen zu können.",
+                "MANPROG": "Die manuelle Endlageneinstellung im Aktor wird gestartet.",
+                "AUTOPROG": "Die automatische Endlageneinstellung im Aktor wird gestartet.",
+                "STOREPOSITION": "In der manuellen Endlageneinstellung wird diese Funktion zum Speichern der Endlagen genutzt.",
+                "DRIVEUP": "Während der Endlageneinstellung kann mit dieser Funktion der Aktor im Totmannbetrieb aufgefahren werden.",
+                "DRIVEDOWN": "Während der Endlageneinstellung kann mit dieser Funktion der Aktor im Totmannbetrieb abgefahren werden.",
+                "KEYRELEASE": "Während der Endlageneinstellung befinden sich die Aktor im Totmannbetrieb, so dass mit dieser Funktion die Fahrt unterbrochen werden muss.",
+                "DRIVESTOP": "Während der Endlageneinstellung kann mit Hilfe eines direkten Stops der Aktor ebenfalls gestoppt werden."
             }
-          },
+        },
+        "type": {
+            "options": {
+                "UNKNOWN": "Unbekannt",
+                "SHUTTER": "Rollladen",
+                "BLIND": "Jalousie",
+                "AWNING": "Markise",
+                "SWITCH": "Schaltaktor",
+                "DIMMER": "Dimmer",
+                "NIGHT_LIGHT": "Nachtlicht Aktor",
+                "DRAWN_LIGHT": "Dämmerlicht Aktor",
+                "HEATING": "Heizung",
+                "COOLING": "Kühlgerät",
+                "SERVICE": "Service",
+                "PARAM": "Parameter",
+                "DEVICE": "Gerät",
+                "SENSOR": "Sensor",
+                "SENSIM": "Sensor Simulation",
+                "SENDER": "Sender",
+                "GROUP": "Gruppe",
+                "COMMAND": "Befehl",
+                "EVENT": "Ereignis",
+                "IVEO": "Iveo",
+                "COMMEO": "Commeo",
+                "FIRMWARE": "Firmware"
+            }
+        },
         "state": {
             "options": {
                 "UNKOWN": "Unbekannt",
@@ -113,6 +120,20 @@
         }
     },
     "services": {
+        "set_led": {
+            "name": "LED GW",
+            "description": "Schalte Status LED an oder aus",
+            "fields": {
+                "state": {
+                    "name": "Status",
+                    "description": "LED an (true) oder aus (false)"
+                }
+            }
+        },
+        "get_led": {
+            "name": "Get LED GW",
+            "description": "Hole Status der Status LED"
+        },
         "ping_gateway": {
             "name": "Ping GW",
             "description": "Pingt das Gateway - Mit Hilfe der Methode „selve.GW.service.ping“ wird das SELVE USB-RF Gateway auf einfache Weise angesprochen. Dieser Befehl ist ohne Parameter entsprechend kurz, so dass mit Hilfe der Methode ein schnelles, automatisiertes Auffinden des Gateways möglich ist. Als Initialisierungsbefehl kann hier z.B. die Anwendung im Falle mehrerer, vorhandener COM Ports das Gateway schnellstmöglich lokalisieren, ohne dass der Anwender einen COM Port vordefinieren muss."
@@ -120,6 +141,10 @@
         "gateway_state": {
             "name": "GW State",
             "description": "Holt den Status des Gateways - Mit Hilfe der Methode „selve.GW.service.getState“ wird der aktuelle Status des Gateways gelesen. Befindet sich der USB Stick z.B. im Bootloader sind nur eingeschränkt Methoden erreichbar – siehe entsprechendes Kapitel unten. Damit die Anwendung einwandfrei funktioniert sollte eine Anwendung stets warten, bis der Status „Ready“ erreicht ist. Während der „StartUp“ Phase sorgt das Gateway für ein automatisierter Abgleich der internen Informationen eingelernter Aktore, so dass am Ende alle verfügbaren Daten aktualisiert sind. Folgende Statusinformationen werden der Anwendung mitgeteilt: Bootloader Der USB Stick befindet sich im Bootloader. Dieser Bereich ist nach dem Neustart für zwei Sekunden aktiv. Wird kein Firmwareupdate durch die Anwendung durchgeführt und wechselt der Zustand nicht, so signalisiert dies eine mögliche fehlerhafte Firmware. In diesem Fall muss ein neues Firmwareupdate gestartet werden. Update Der USB Stick befindet sich im Bootloader und es wird aktiv ein Firmwareupdate durchgeführt. Ein Update muss durch die Anwendung komplett durchgeführt werden, bevor die eigentliche Firmware wieder lauffähig ist. Ein abgebrochenes, bzw. unterbrochenes Firmwareupdate kann jedoch aus dem Bootloader jederzeit neu gestartet werden. StartUp Die eigentliche Firmware ist gestartet und die StartUp Phase läuft. In dieser Zeit holt sich das Gateway alle aktuellen Zustände der eingelernten Aktore. Je nach Anlagengröße kann die StartUp Phase unterschiedliche Zeiten in Anspruch nehmen. Ready Ist die StartUp Phase beendet, so ist das Gateway betriebsbereit und kann verwendet werden. Alle erhaltenen Akturzustände sind auf Stand und können direkt ausgelesen und verwendet werden. Der Ereignismanager ist nun aktiviert und informiert so die Anwendung automatisch über sich ändernde Zustände."
+        },
+        "reset": {
+            "name": "Reset GW",
+            "description": "Resettet das Gateway. - Mit Hilfe der Methode „selve.GW.service.reset“ kann ein Softwarereset durchgeführt werden. Beim Empfang der Methode wird die entsprechende Antwort der Anwendung gesendet und daraufhin neu gebootet. Diese Methode wird z.B. dazu genutzt um ein Firmwareupdate durchführen zu können. Nach einem Reset sollte die Anwendung stets mit den entsprechend Methoden „selve.GW.service.ping“ und/oder „selve.GW.service.getState“ die gewünschte Bereitschaft abwarten."
         },
         "get_gateway_firmware_version": {
             "name": "GW Firmware Version",
@@ -133,22 +158,9 @@
             "name": "GW Spec",
             "description": "Holt die Specnummer des Gateway."
         },
-        "reset": {
-            "name": "Reset GW",
-            "description": "Resettet das Gateway. - Mit Hilfe der Methode „selve.GW.service.reset“ kann ein Softwarereset durchgeführt werden. Beim Empfang der Methode wird die entsprechende Antwort der Anwendung gesendet und daraufhin neu gebootet. Diese Methode wird z.B. dazu genutzt um ein Firmwareupdate durchführen zu können. Nach einem Reset sollte die Anwendung stets mit den entsprechend Methoden „selve.GW.service.ping“ und/oder „selve.GW.service.getState“ die gewünschte Bereitschaft abwarten."
-        },
         "factory_reset_gateway": {
             "name": "Werksreset GW",
-            "description":
-             "ACHTUNG! - Setzt das Gateway auf den Werkszustand zurück. Mit Hilfe der Methode „selve.GW.service.factoryReset“ kann das SELVE USB-RF Gateway auf den Werkzustand zurückgesetzt werden. Wird dieser Befehl ausgeführt, so werden alle benutzerspezifischen Einstellungen, eingelernten Sender, Aktore, etc. gelöscht."
-        },
-        "set_led": {
-            "name": "LED GW",
-            "description": "Schalte Status LED an oder aus"
-        },
-        "get_led": {
-            "name": "Get LED GW",
-            "description": "Hole Status der Status LED"
+            "description": "ACHTUNG! - Setzt das Gateway auf den Werkszustand zurück. Mit Hilfe der Methode „selve.GW.service.factoryReset“ kann das SELVE USB-RF Gateway auf den Werkzustand zurückgesetzt werden. Wird dieser Befehl ausgeführt, so werden alle benutzerspezifischen Einstellungen, eingelernten Sender, Aktore, etc. gelöscht."
         },
         "update_all_devices": {
             "name": "Update All",
@@ -156,7 +168,13 @@
         },
         "set_forward": {
             "name": "Set Forward",
-            "description": "Ändere Commeo Forwarding - Mit Hilfe der Methode „selve.GW.param.setForward“ kann das commeo Forwarding im Gateway aktiviert, bzw. deaktiviert werden. Bei aktiviertem Forwarding bedeutet dies, dass das Gateway als zusätzliches Routing Element in einem commeo System agiert. Je nach Anlagensituation kann diese Funktion im Gateway ausgeschaltet werden, da z.B. der Installationsort des Gateways dagegen spricht. Im Werkszustand ist diese Funktion stets eingeschaltet."
+            "description": "Ändere Commeo Forwarding - Mit Hilfe der Methode „selve.GW.param.setForward“ kann das commeo Forwarding im Gateway aktiviert, bzw. deaktiviert werden. Bei aktiviertem Forwarding bedeutet dies, dass das Gateway als zusätzliches Routing Element in einem commeo System agiert. Je nach Anlagensituation kann diese Funktion im Gateway ausgeschaltet werden, da z.B. der Installationsort des Gateways dagegen spricht. Im Werkszustand ist diese Funktion stets eingeschaltet.",
+            "fields": {
+                "state": {
+                    "name": "Status",
+                    "description": "Ereignisse weiterleiten (true) oder nicht (false)"
+                }
+            }
         },
         "get_forward": {
             "name": "Get Forward",
@@ -164,7 +182,29 @@
         },
         "set_events": {
             "name": "Set Events",
-            "description": "Ändere Eventmanager Config - Mit Hilfe der Methode „selve.GW.param.setEvent“ kann der Ereignismanager des Gateways individuell eingestellt werden. Aktivierte Ereignisse sorgen dafür, das Änderungen das Gateway automatisch der Anwendung mitteilt, so dass die Anwendung kein Polling von Statusinformationen durchführen muss. EventDevice Ist die Einstellung aktiviert, so sendet das Gateway automatisch alle Zustandsänderungen der eingelernten Aktore. EventSensor Ist die Einstellung aktiviert, so teilt das Gateway der Anwendung veränderte Sensordaten automatisch mit. EventSender Ist die Einstellung aktiviert, so meldet das Gateway automatisch eingehende Betätigungen eingelernter Sender der Anwendung. Logging Ist die Einstellung aktiviert, so sendet das Gateway mögliche Logs der externen Anwendung. Das Gateway selbst besitzt keinen Speicher für Logs, so dass dies die Anwendung an dieser Stelle übernehmen muss. EventDuty Ist die Einstellung aktiviert, so sendet das Gateway automatisch Veränderungen der Funkressourcennutzung."
+            "description": "Ändere Eventmanager Config - Mit Hilfe der Methode „selve.GW.param.setEvent“ kann der Ereignismanager des Gateways individuell eingestellt werden. Aktivierte Ereignisse sorgen dafür, das Änderungen das Gateway automatisch der Anwendung mitteilt, so dass die Anwendung kein Polling von Statusinformationen durchführen muss. EventDevice Ist die Einstellung aktiviert, so sendet das Gateway automatisch alle Zustandsänderungen der eingelernten Aktore. EventSensor Ist die Einstellung aktiviert, so teilt das Gateway der Anwendung veränderte Sensordaten automatisch mit. EventSender Ist die Einstellung aktiviert, so meldet das Gateway automatisch eingehende Betätigungen eingelernter Sender der Anwendung. Logging Ist die Einstellung aktiviert, so sendet das Gateway mögliche Logs der externen Anwendung. Das Gateway selbst besitzt keinen Speicher für Logs, so dass dies die Anwendung an dieser Stelle übernehmen muss. EventDuty Ist die Einstellung aktiviert, so sendet das Gateway automatisch Veränderungen der Funkressourcennutzung.",
+            "fields": {
+                "event_device": {
+                    "name": "Aktor-Ereignisse",
+                    "description": "Ereignisse der Aktoren senden"
+                },
+                "event_sensor": {
+                    "name": "Sensor-Ereignisse",
+                    "description": "Ereignisse der Sensoren senden"
+                },
+                "event_sender": {
+                    "name": "Sender-Ereignisse",
+                    "description": "Ereignisse der Sender senden"
+                },
+                "event_logging": {
+                    "name": "Log-Ereignisse",
+                    "description": "Log-Ereignisse senden"
+                },
+                "event_duty": {
+                    "name": "Duty-Cycle-Ereignisse",
+                    "description": "Duty-Cycle-Ereignisse senden"
+                }
+            }
         },
         "get_events": {
             "name": "Get Events",
@@ -177,6 +217,34 @@
         "get_rf": {
             "name": "Get RF",
             "description": "Funkinformationen auslesen"
+        },
+        "set_duty": {
+            "name": "Set duty cycle mode",
+            "description": "Duty-Cycle-Modus des Gateways setzen",
+            "fields": {
+                "mode": {
+                    "name": "Modus",
+                    "description": "Duty-Cycle-Modus"
+                }
+            }
+        },
+        "set_rf": {
+            "name": "Set RF",
+            "description": "Netzwerkadresse und Reset-Zähler des Funks setzen",
+            "fields": {
+                "net_address": {
+                    "name": "Netzadresse",
+                    "description": "Funk-Netzwerkadresse"
+                },
+                "reset_count": {
+                    "name": "Reset-Zähler",
+                    "description": "Reset-Zähler"
+                }
+            }
+        },
+        "get_temperature": {
+            "name": "Get temperature",
+            "description": "Temperatur des Gateways auslesen"
         },
         "device_scan_start": {
             "name": "Scan devices Start",
@@ -192,7 +260,13 @@
         },
         "device_save": {
             "name": "Save device",
-            "description": "Speichere Aktor im Gateway"
+            "description": "Speichere Aktor im Gateway",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                }
+            }
         },
         "device_get_ids": {
             "name": "Get device ids",
@@ -200,87 +274,385 @@
         },
         "device_get_info": {
             "name": "Get device info",
-            "description": "Hole Aktorinfo"
+            "description": "Hole Aktorinfo",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                }
+            }
         },
         "device_get_values": {
             "name": "Get device values",
-            "description": "Aktualisiere Werte eines Aktors"
+            "description": "Aktualisiere Werte eines Aktors",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                }
+            }
         },
         "device_set_function": {
             "name": "Set device function",
-            "description": "Sende Spezialbefehle an Aktoren"
+            "description": "Sende Spezialbefehle an Aktoren",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "function": {
+                    "name": "Funktion",
+                    "description": "Auszuführende Funktion"
+                }
+            }
         },
         "device_set_label": {
             "name": "Set device label",
-            "description": "Aktor Label setzen"
+            "description": "Aktor Label setzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "label": {
+                    "name": "Bezeichnung",
+                    "description": "Neue Bezeichnung (max. 23 Bytes, keine Zeichen & < > \" ')"
+                }
+            }
         },
         "device_set_type": {
             "name": "Set device type",
-            "description": "Aktor Typ setzen"
+            "description": "Aktor Typ setzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätetyp (SHUTTER, BLIND, ...)"
+                }
+            }
         },
         "device_delete": {
             "name": "Delete device",
-            "description": "Aktor löschen"
+            "description": "Aktor löschen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                }
+            }
         },
         "device_write_manual": {
             "name": "Write device manual",
-            "description": "Aktor manuell einspeichern - Mit Hilfe der Methode „selve.GW.device.writeManual“ kann ein Aktor manuell im Gateway hinzugefügt werden. Diese Methode kann im Falle eines Backups genutzt werden. Folgende Randbedinungen sind dabei zu erfüllen, damit das manuelle Einrichten des Aktors durchgeführt wird: 1. Die gewählte AktorID darf nicht bereits vom Gateway genutzt werden. Nur bei nicht genutzter AktorID erlaubt das Gateway ein manuelles Einrichten. 2. Die Funkadresse des Aktors darf im Gateway noch nicht hinter einer anderen AktorID vorliegen. 3. Der Aktor muss in Funkreichweite sein, da während des Einrichtens der Aktor eingelernt und die entsprechenden Daten abgeglichen werden. HINWEIS Die Namen liegen nach Spezifikation im UTF-8 Format vor. Die maximale Länge des Namens darf eine umgerechnete Bytelänge von 23 Byte nicht überschreiten!"
+            "description": "Aktor manuell einspeichern - Mit Hilfe der Methode „selve.GW.device.writeManual“ kann ein Aktor manuell im Gateway hinzugefügt werden. Diese Methode kann im Falle eines Backups genutzt werden. Folgende Randbedinungen sind dabei zu erfüllen, damit das manuelle Einrichten des Aktors durchgeführt wird: 1. Die gewählte AktorID darf nicht bereits vom Gateway genutzt werden. Nur bei nicht genutzter AktorID erlaubt das Gateway ein manuelles Einrichten. 2. Die Funkadresse des Aktors darf im Gateway noch nicht hinter einer anderen AktorID vorliegen. 3. Der Aktor muss in Funkreichweite sein, da während des Einrichtens der Aktor eingelernt und die entsprechenden Daten abgeglichen werden. HINWEIS Die Namen liegen nach Spezifikation im UTF-8 Format vor. Die maximale Länge des Namens darf eine umgerechnete Bytelänge von 23 Byte nicht überschreiten!",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "address": {
+                    "name": "Adresse",
+                    "description": "Funkadresse des Aktors"
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "Name des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätetyp (SHUTTER, BLIND, ...)"
+                }
+            }
         },
         "device_update_values": {
             "name": "Update device values",
-            "description": "Aktualisiere Werte aller Aktoren"
+            "description": "Aktualisiere Werte aller Aktoren",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                }
+            }
         },
         "device_set_value": {
             "name": "Set device value",
-            "description": "Setze Wert eines Aktors"
+            "description": "Setze Wert eines Aktors",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "value": {
+                    "name": "Wert",
+                    "description": "Zu setzender Wert"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                }
+            }
         },
         "device_set_target_value": {
             "name": "Set device target value",
-            "description": "Setze Zielwert eines Aktors"
+            "description": "Setze Zielwert eines Aktors",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "value": {
+                    "name": "Wert",
+                    "description": "Zu setzender Wert"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                }
+            }
         },
         "device_set_state": {
             "name": "Set device state",
-            "description": "Setze Status eines Aktors"
+            "description": "Setze Status eines Aktors",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "state": {
+                    "name": "Status",
+                    "description": "Zu setzender Bewegungsstatus"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                }
+            }
         },
         "device_move_up": {
             "name": "Move device up",
-            "description": "Bewege Aktor hoch"
+            "description": "Bewege Aktor hoch",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "device_move_down": {
             "name": "Move device down",
-            "description": "Bewege Aktor runter"
+            "description": "Bewege Aktor runter",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "device_move_pos1": {
             "name": "Move device Pos1",
-            "description": "Bewege Aktor zu Pos1"
+            "description": "Bewege Aktor zu Pos1",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "device_move_pos2": {
             "name": "Move device Pos2",
-            "description": "Bewege Aktor zu Pos2"
+            "description": "Bewege Aktor zu Pos2",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "device_move_pos": {
             "name": "Move device Pos",
-            "description": "Bewege Aktor zu angegebener Position"
+            "description": "Bewege Aktor zu angegebener Position",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht (DEVICE oder COMMEO, nicht IVEO)"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                },
+                "position": {
+                    "name": "Position",
+                    "description": "Zielposition in Prozent (0 = offen, 100 = geschlossen)"
+                }
+            }
         },
         "device_move_stop": {
             "name": "Stop device",
-            "description": "Stoppe Aktor"
+            "description": "Stoppe Aktor",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "device_move_step_up": {
             "name": "Move device step up",
-            "description": "Bewege Aktor einen Schritt hoch"
+            "description": "Bewege Aktor einen Schritt hoch",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "degrees": {
+                    "name": "Grad",
+                    "description": "Lamellenschritt in Grad"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht (DEVICE oder COMMEO, nicht IVEO)"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "device_move_step_down": {
             "name": "Move device step down",
-            "description": "Bewege Aktor einen Schritt runter"
+            "description": "Bewege Aktor einen Schritt runter",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "degrees": {
+                    "name": "Grad",
+                    "description": "Lamellenschritt in Grad"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätegruppe, auf die sich die ID bezieht (DEVICE oder COMMEO, nicht IVEO)"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
+        },
+        "device_save_pos1": {
+            "name": "Save device Pos 1",
+            "description": "Aktuelle Position als Position 1 speichern",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "DEVICE oder COMMEO"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
+        },
+        "device_save_pos2": {
+            "name": "Save device Pos 2",
+            "description": "Aktuelle Position als Position 2 speichern",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Aktors"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "DEVICE oder COMMEO"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
+        },
+        "command_result": {
+            "name": "Command result",
+            "description": "Ergebnis des zuletzt ausgeführten Befehls abfragen"
         },
         "group_read": {
             "name": "Group read",
-            "description": "Lese Gruppenkonfiguration"
+            "description": "Lese Gruppenkonfiguration",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID der Gruppe"
+                }
+            }
         },
         "group_write": {
             "name": "Group write",
-            "description": "Setze Gruppenkonfiguration"
+            "description": "Setze Gruppenkonfiguration",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID der Gruppe"
+                },
+                "ids": {
+                    "name": "IDs",
+                    "description": "Kommagetrennte IDs der Aktoren in der Gruppe"
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "Name der Gruppe"
+                }
+            }
         },
         "group_get_ids": {
             "name": "Group get ids",
@@ -288,23 +660,65 @@
         },
         "group_delete": {
             "name": "Delete group",
-            "description": "Lösche eine Gruppe"
+            "description": "Lösche eine Gruppe",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID der Gruppe"
+                }
+            }
         },
         "group_move_up": {
             "name": "Move group up",
-            "description": "Fahre eine Gruppe hoch"
+            "description": "Fahre eine Gruppe hoch",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID der Gruppe"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "group_move_down": {
             "name": "Move group down",
-            "description": "Fahre eine Gruppe runter"
+            "description": "Fahre eine Gruppe runter",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID der Gruppe"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "group_stop": {
             "name": "Stop group",
-            "description": "Stoppe eine Gruppe"
+            "description": "Stoppe eine Gruppe",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID der Gruppe"
+                },
+                "command": {
+                    "name": "Befehlsart",
+                    "description": "Befehlsart: FORCED, MANUAL, TIME oder GLASS"
+                }
+            }
         },
         "iveo_set_repeater": {
             "name": "Iveo set repeater",
-            "description": "Setze Repeater Konfiguration"
+            "description": "Setze Repeater Konfiguration",
+            "fields": {
+                "config": {
+                    "name": "Modus",
+                    "description": "Repeater-Modus: NONE, SINGLEREPEAT oder MULTIREPEAT"
+                }
+            }
         },
         "iveo_get_repeater": {
             "name": "Iveo get repeater",
@@ -312,15 +726,45 @@
         },
         "iveo_set_label": {
             "name": "Iveo set label",
-            "description": "Setze Label für ein Iveo Gerät"
+            "description": "Setze Label für ein Iveo Gerät",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                },
+                "label": {
+                    "name": "Bezeichnung",
+                    "description": "Neue Bezeichnung (max. 23 Bytes, keine Zeichen & < > \" ')"
+                }
+            }
         },
         "iveo_set_type": {
             "name": "Iveo set type",
-            "description": "Setze Typ für ein Iveo Gerät"
+            "description": "Setze Typ für ein Iveo Gerät",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                },
+                "activity": {
+                    "name": "Aktivität",
+                    "description": "Aktivität des IVEO-Geräts"
+                },
+                "type": {
+                    "name": "Typ",
+                    "description": "Gerätetyp (SHUTTER, BLIND, ...)"
+                }
+            }
         },
         "iveo_get_type": {
             "name": "Iveo get type",
-            "description": "Hole Typ für ein Iveo Gerät"
+            "description": "Hole Typ für ein Iveo Gerät",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                }
+            }
         },
         "iveo_get_ids": {
             "name": "Iveo get ids",
@@ -328,23 +772,65 @@
         },
         "iveo_factory_reset": {
             "name": "Iveo factory reset",
-            "description": "Setze einen Iveo Funkkanal auf Werkseinstellungen"
+            "description": "Setze einen Iveo Funkkanal auf Werkseinstellungen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                }
+            }
         },
         "iveo_teach": {
             "name": "Iveo teach",
-            "description": "Iveo Funkkanal einlernen"
+            "description": "Iveo Funkkanal einlernen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                }
+            }
         },
         "iveo_learn": {
             "name": "Iveo learn",
-            "description": "Iveo Aktor Lernbereitschaft starten"
+            "description": "Iveo Aktor Lernbereitschaft starten",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                }
+            }
         },
         "iveo_command_manual": {
             "name": "Iveo command manual",
-            "description": "Schicke manuelles Kommando an mehrere Iveo Aktoren"
+            "description": "Schicke manuelles Kommando an mehrere Iveo Aktoren",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                },
+                "command": {
+                    "name": "Befehl",
+                    "description": "Fahrbefehl: STOP, UP, DOWN, POS1, POS2 oder LEARNTELEGRAMSENT"
+                }
+            }
         },
         "iveo_command_automatic": {
             "name": "Iveo command automatic",
-            "description": "Schicke automatisches Kommando an mehrere Iveo Aktoren"
+            "description": "Schicke automatisches Kommando an mehrere Iveo Aktoren",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des IVEO-Geräts"
+                },
+                "command": {
+                    "name": "Befehl",
+                    "description": "Fahrbefehl: STOP, UP, DOWN, POS1, POS2 oder LEARNTELEGRAMSENT"
+                }
+            }
+        },
+        "iveo_command_result": {
+            "name": "Iveo command result",
+            "description": "Ergebnis des zuletzt ausgeführten IVEO-Befehls abfragen"
         },
         "sensor_teach_start": {
             "name": "Sensor teach start",
@@ -364,27 +850,75 @@
         },
         "sensor_get_info": {
             "name": "Sensor get info",
-            "description": "Auslesen der Sensorinformationen"
+            "description": "Auslesen der Sensorinformationen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Sensors"
+                }
+            }
         },
         "sensor_get_values": {
             "name": "Sensor get values",
-            "description": "Lesen der aktuellen Werte des Sensors"
+            "description": "Lesen der aktuellen Werte des Sensors",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Sensors"
+                }
+            }
         },
         "sensor_set_label": {
             "name": "Sensor set label",
-            "description": "Setzen eines Labels für den Sensor"
+            "description": "Setzen eines Labels für den Sensor",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Sensors"
+                },
+                "label": {
+                    "name": "Bezeichnung",
+                    "description": "Neue Bezeichnung (max. 23 Bytes, keine Zeichen & < > \" ')"
+                }
+            }
         },
         "sensor_delete": {
             "name": "Sensor delete",
-            "description": "Löscht einen Sensor aus der Liste"
+            "description": "Löscht einen Sensor aus der Liste",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Sensors"
+                }
+            }
         },
         "sensor_write_manual": {
             "name": "Sensor write manual",
-            "description": "Manuelles schreiben eines Sensors in die Liste"
+            "description": "Manuelles schreiben eines Sensors in die Liste",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Sensors"
+                },
+                "address": {
+                    "name": "Adresse",
+                    "description": "Funkadresse des Sensors"
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "Name des Sensors"
+                }
+            }
         },
         "sensor_update_values": {
             "name": "Sensor update values",
-            "description": "Aktualisiere alle Sensorwerte"
+            "description": "Aktualisiere alle Sensorwerte",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Sensors"
+                }
+            }
         },
         "sender_teach_start": {
             "name": "Sender teach start",
@@ -404,27 +938,269 @@
         },
         "sender_get_info": {
             "name": "Sender get info",
-            "description": "Auslesen der Senderinformationen."
+            "description": "Auslesen der Senderinformationen.",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Senders"
+                }
+            }
         },
         "sender_get_values": {
             "name": "Sender get values",
-            "description": "Lesen der aktuellen Werte des Senders."
+            "description": "Lesen der aktuellen Werte des Senders.",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Senders"
+                }
+            }
         },
         "sender_set_label": {
             "name": "Sender set label",
-            "description": "Setzen eines Labels für den Sender."
+            "description": "Setzen eines Labels für den Sender.",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Senders"
+                },
+                "label": {
+                    "name": "Bezeichnung",
+                    "description": "Neue Bezeichnung (max. 23 Bytes, keine Zeichen & < > \" ')"
+                }
+            }
         },
         "sender_delete": {
             "name": "Sender delete",
-            "description": "Löscht einen Sender aus der Liste"
+            "description": "Löscht einen Sender aus der Liste",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Senders"
+                }
+            }
         },
         "sender_write_manual": {
             "name": "Sender write manual",
-            "description": "Manuelles Schreiben eines Senders in die Liste"
+            "description": "Manuelles Schreiben eines Senders in die Liste",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Senders"
+                },
+                "address": {
+                    "name": "Adresse",
+                    "description": "Funkadresse des Senders"
+                },
+                "channel": {
+                    "name": "Kanal",
+                    "description": "Funkkanal des Senders"
+                },
+                "reset_count": {
+                    "name": "Reset-Zähler",
+                    "description": "Reset-Zähler"
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "Name des Senders"
+                }
+            }
         },
         "sender_update_values": {
             "name": "Sender update values",
-            "description": "Aktualisiere alle Senderwerte"
+            "description": "Aktualisiere alle Senderwerte",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des Senders"
+                }
+            }
+        },
+        "sensim_get_ids": {
+            "name": "SenSim get ids",
+            "description": "IDs aller SenSim auslesen"
+        },
+        "sensim_get_config": {
+            "name": "SenSim get config",
+            "description": "Konfiguration eines SenSim auslesen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                }
+            }
+        },
+        "sensim_set_config": {
+            "name": "SenSim set config",
+            "description": "Konfiguration (Aktivität) eines SenSim setzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "activity": {
+                    "name": "Aktivität",
+                    "description": "SenSim aktiv (true) oder nicht (false)"
+                }
+            }
+        },
+        "sensim_get_values": {
+            "name": "SenSim get values",
+            "description": "Simulierte Sensorwerte eines SenSim auslesen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                }
+            }
+        },
+        "sensim_set_values": {
+            "name": "SenSim set values",
+            "description": "Simulierte Sensorwerte eines SenSim setzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "wind_digital": {
+                    "name": "Wind digital",
+                    "description": "Simulierter Wert"
+                },
+                "rain_digital": {
+                    "name": "Rain digital",
+                    "description": "Simulierter Wert"
+                },
+                "temp_digital": {
+                    "name": "Temp digital",
+                    "description": "Simulierter Wert"
+                },
+                "light_digital": {
+                    "name": "Light digital",
+                    "description": "Simulierter Wert"
+                },
+                "temp_analog": {
+                    "name": "Temp analog",
+                    "description": "Simulierter Wert"
+                },
+                "wind_analog": {
+                    "name": "Wind analog",
+                    "description": "Simulierter Wert"
+                },
+                "sun_1_analog": {
+                    "name": "Sun 1 analog",
+                    "description": "Simulierter Wert"
+                },
+                "day_light_analog": {
+                    "name": "Day light analog",
+                    "description": "Simulierter Wert"
+                },
+                "sun_2_analog": {
+                    "name": "Sun 2 analog",
+                    "description": "Simulierter Wert"
+                },
+                "sun_3_analog": {
+                    "name": "Sun 3 analog",
+                    "description": "Simulierter Wert"
+                }
+            }
+        },
+        "sensim_set_label": {
+            "name": "SenSim set label",
+            "description": "Bezeichnung eines SenSim setzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "label": {
+                    "name": "Bezeichnung",
+                    "description": "Neue Bezeichnung (max. 23 Bytes, keine Zeichen & < > \" ')"
+                }
+            }
+        },
+        "sensim_drive": {
+            "name": "SenSim drive",
+            "description": "Fahrbefehl eines SenSim an die zugeordneten Aktoren senden",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "command": {
+                    "name": "Befehl",
+                    "description": "Fahrbefehl: STOP, DRIVEUP, DRIVEDOWN, POSITION_1 oder POSITION_2"
+                }
+            }
+        },
+        "sensim_store": {
+            "name": "SenSim store",
+            "description": "SenSim in einem Aktor speichern",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "actor_id": {
+                    "name": "Aktor-ID",
+                    "description": "ID des Aktors"
+                }
+            }
+        },
+        "sensim_delete": {
+            "name": "SenSim delete",
+            "description": "SenSim aus einem Aktor löschen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "actor_id": {
+                    "name": "Aktor-ID",
+                    "description": "ID des Aktors"
+                }
+            }
+        },
+        "sensim_factory": {
+            "name": "SenSim factory reset",
+            "description": "SenSim auf Werkseinstellungen zurücksetzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                }
+            }
+        },
+        "sensim_get_test": {
+            "name": "SenSim get test",
+            "description": "Testmodus eines SenSim auslesen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                }
+            }
+        },
+        "sensim_set_test": {
+            "name": "SenSim set test",
+            "description": "Testmodus eines SenSim setzen",
+            "fields": {
+                "id": {
+                    "name": "ID",
+                    "description": "ID des SenSim"
+                },
+                "test_mode": {
+                    "name": "Testmodus",
+                    "description": "Testmodus"
+                }
+            }
+        },
+        "firmware_get_version": {
+            "name": "Firmware get version",
+            "description": "Firmware-Version auslesen"
+        },
+        "firmware_update": {
+            "name": "Firmware update",
+            "description": "Firmware-Update des Gateways starten"
         }
     }
 }

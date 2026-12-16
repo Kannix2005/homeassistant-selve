@@ -3,14 +3,10 @@ Support for Selve cover - shutters etc.
 """
 from .const import DOMAIN, via_gateway
 import logging
-import asyncio
-from selve import Selve, PortError
+from selve import Selve
 
-import voluptuous as vol
-
-from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError, PlatformNotReady
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.cover import (
     CoverDeviceClass,
     CoverEntity,
@@ -19,9 +15,6 @@ from homeassistant.components.cover import (
 )
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.helpers import device_registry
-from homeassistant.const import ATTR_ENTITY_ID
-import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN
 
@@ -29,28 +22,19 @@ DEPENDENCIES = ["selve"]
 
 _LOGGER = logging.getLogger(__name__)
 
-SERVICE_SET_POS1 = "selve_set_pos1"
-SERVICE_SET_POS2 = "selve_set_pos2"
-
-SELVE_SERVICE_SCHEMA = vol.Schema(
-    {
-        vol.Optional(ATTR_ENTITY_ID): cv.entity_ids,
-    }
-)
-
 SELVE_CLASSTYPES = {
     0: None,
     1: CoverDeviceClass.SHUTTER,
     2: CoverDeviceClass.BLIND,
     3: CoverDeviceClass.AWNING,
-    4: "switch",
-    5: "switch",
-    6: "switch",
-    7: "switch",
-    8: "climate",
-    9: "climate",
-    10: "switch",
-    11: "gateway",
+    4: None,
+    5: None,
+    6: None,
+    7: None,
+    8: None,
+    9: None,
+    10: None,
+    11: None,
 }
 
 
@@ -60,12 +44,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
     discovery_info=None,
 ):
-    selve: Selve = hass.data[DOMAIN][config_entry.data[CONF_PORT]].controller
-    # try:
-    #     await selve.discover()
-    # except PortError as ex:
-    #     _LOGGER.exception("Error when trying to connect to the selve gateway")
-    #     raise PlatformNotReady(f"Connection error while connecting to gateway: {ex}") from ex
+    selve: Selve = hass.data[DOMAIN][config_entry.entry_id].controller
 
     devicelist = []
     for id in selve.devices["device"]:
@@ -78,11 +57,6 @@ async def async_setup_entry(
         devicelist.append(SelveCover(selve.devices["group"][id], selve, config_entry))
 
     async_add_entities(devicelist, True)
-
-
-async def update_listener(hass, config_entry):
-    """Handle options update."""
-    await hass.config_entries.async_reload(config_entry.entry_id)
 
 
 class SelveCover(CoverEntity):
@@ -203,7 +177,7 @@ class SelveCover(CoverEntity):
                 | CoverEntityFeature.STOP_TILT
             )
         else:
-            return ()
+            return CoverEntityFeature(0)
 
     @property
     def device_info(self) -> DeviceInfo:

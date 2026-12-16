@@ -206,7 +206,7 @@ device_set_value:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
@@ -235,7 +235,7 @@ device_set_target_value:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
@@ -260,7 +260,7 @@ device_set_state:
         number:
     state:
       required: true
-      default: UNKNOWN
+      default: UNKOWN
       selector:
         select:
           options:
@@ -270,7 +270,7 @@ device_set_state:
             - "DOWN_ON"
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
@@ -295,23 +295,13 @@ device_move_up:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
             - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -330,23 +320,13 @@ device_move_down:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
             - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -365,23 +345,13 @@ device_move_pos1:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
             - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -400,23 +370,13 @@ device_move_pos2:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
             - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -435,23 +395,12 @@ device_move_pos:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
-            - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -477,23 +426,13 @@ device_move_stop:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
             - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -516,23 +455,12 @@ device_move_step_up:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
-            - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL
@@ -555,23 +483,12 @@ device_move_step_down:
         number:
     type:
       required: true
-      default: UNKNOWN
+      default: DEVICE
       selector:
         select:
           options:
-            - "SERVICE"
-            - "PARAM"
             - "DEVICE"
-            - "SENSOR"
-            - "SENSIM"
-            - "SENDER"
-            - "GROUP"
-            - "COMMAND"
-            - "EVENT"
-            - "IVEO"
             - "COMMEO"
-            - "FIRMWARE"
-            - "UNKNOWN"
     command:
       required: false
       default: MANUAL

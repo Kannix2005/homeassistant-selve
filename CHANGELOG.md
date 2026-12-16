@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.4.0] - 2026-12-16
+
+### Fixed
+- **Covers no longer start moving again after a stop.** This affected Selve groups and IVEO covers, and Commeo covers that were stopped by an obstacle or a wall switch right after starting (python-selve-new 2.6.0).
+- **Services can no longer move the wrong cover.** `device_move_pos`, `device_move_step_up`/`down` and `device_save_pos1`/`2` accepted type IVEO but drove the Commeo device with the same id. They now reject it.
+- **`device_move_step_up`/`down` use the angle you enter.** 10 degrees was sent to the motor as 1820. **Automations that compensated for this with other values need to be changed.**
+- **Changing the serial port in the options works.** It left the integration broken until Home Assistant was restarted.
+- A failed setup closes the serial port before the retry, and a reload no longer leaves the old connection sending commands in the background.
+- If the gateway briefly disappears, another USB stick (Zigbee, Z-Wave) is no longer mistaken for it.
+- Services no longer crash when an optional field is missing, the gateway does not answer or the id does not exist; they report a readable error. Type COMMEO works in all services that offer it.
+- Labels the gateway cannot store (more than 23 bytes, or containing `& < > " '`) are rejected with a message.
+- `set_events`, `sensim_drive` and the scan/teach result services work.
+- Positions are no longer often 1 % too low.
+
+### Changed
+- The config and options flow check that a Selve gateway answers on the chosen port.
+- The type of the drive services defaults to DEVICE and only offers types that can be driven. The default state of `device_set_state` was invalid and is now `UNKOWN` (the library's spelling).
+- All 99 services are translated (English, German).
+- Requires python-selve-new 2.6.0.
+
 ## [3.3.20] - 2026-12-08
 
 ### Fixed

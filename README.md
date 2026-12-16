@@ -2,7 +2,7 @@
 
 # Selve NG – Home Assistant Integration
 
-[![Version](https://img.shields.io/badge/version-3.3.1-blue.svg)](https://github.com/Kannix2005/homeassistant-selve/releases)
+[![Version](https://img.shields.io/github/v/release/Kannix2005/homeassistant-selve)](https://github.com/Kannix2005/homeassistant-selve/releases)
 [![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 
 Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `python-selve-new`.
@@ -12,7 +12,8 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 ## Overview
 - Direct USB control, no cloud required.
 - Cover support (shutters/blinds/awnings), groups, positions, and Commeo tilt.
-- Auto-discovery of devices and serial ports.
+- Devices and groups known to the gateway are read from it at startup; serial ports are offered in a list, or enter a `socket://host:port` URL.
+- Binary sensors per Commeo device (alarms, unreachable, overload, ...) and a diagnostic RF duty-cycle sensor.
 - Option `open_close_fix` to clamp near-boundary cover positions for correct open/closed reporting.
 - Extra attributes (gateway state, target value, communication type).
 - Services for gateway info, LED control, and device refresh.
@@ -33,7 +34,7 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 
 ## Setup
 1. In HA: Settings → Devices & Services → “Add integration” → “Selve NG”.
-2. Choose **Autodiscovery** or select the USB port manually.
+2. Select the serial port from the list or enter it manually (e.g. `/dev/ttyUSB0` or `socket://192.168.1.10:6638`). The port is checked for a Selve gateway before the entry is created.
 3. Finish: cover entities are created per device/group.
 
 ### Options
@@ -58,7 +59,7 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 | `selve.set_forward` / `selve.get_forward` | Configure/query forwarding. |
 | `selve.set_events` / `selve.get_events` | Enable/inspect event subscriptions. |
 | `selve.get_duty` / `selve.get_rf` | Read duty cycle / RF info. |
-| `selve.set_duty` / `selve.set_rf` | Set duty cycle mode / RF base address. |
+| `selve.set_duty` / `selve.set_rf` | Set duty cycle mode / RF net address and reset count. |
 | `selve.get_temperature` | Read internal gateway temperature. |
 | `selve.firmware_get_version` | Read firmware version from gateway. |
 | `selve.firmware_update` | Trigger firmware update (use with caution). |
@@ -77,8 +78,8 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 | `selve.device_write_manual` | Manually write a device definition (id/address/name/type). |
 | `selve.device_update_values` | Refresh values for a device. |
 | `selve.device_set_value` / `selve.device_set_target_value` / `selve.device_set_state` | Manually override current/target/state. |
-| `selve.device_move_up` / `selve.device_move_down` / `selve.device_move_pos1` / `selve.device_move_pos2` / `selve.device_move_pos` / `selve.device_move_stop` | Movement commands (Commeo/Iveo). |
-| `selve.device_move_step_up` / `selve.device_move_step_down` | Step/tilt movement (degrees). |
+| `selve.device_move_up` / `selve.device_move_down` / `selve.device_move_pos1` / `selve.device_move_pos2` / `selve.device_move_pos` / `selve.device_move_stop` | Movement commands. `device_move_pos` needs type `DEVICE` or `COMMEO`; type `IVEO` is rejected. |
+| `selve.device_move_step_up` / `selve.device_move_step_down` | Step/tilt movement (degrees), type `DEVICE` or `COMMEO` only. |
 | `selve.device_save_pos1` / `selve.device_save_pos2` | Save current position as Pos1/Pos2. |
 
 ### Group services
@@ -132,17 +133,32 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 | `selve.sender_write_manual` | Manually create/write a sender definition (id/address/channel/reset count/name). |
 | `selve.sender_update_values` | Refresh sender values. |
 
+## Events
+Gateway events are fired on the HA event bus as `selve_event`. Every event carries `device_id` (the gateway serial) and `type`; the other fields depend on the type and use the names of the gateway protocol.
+
+| `type` | Additional fields |
+| --- | --- |
+| `commeo_event` | `id`, `name`, `deviceType`, `value`, `targetValue`, `actorState`, `unreachable`, `overload`, `obstructed`, `alarm`, `lostSensor`, `automaticMode`, `gatewayNotLearned`, `windAlarm`, `rainAlarm`, `freezingAlarm`, `dayMode`, `parameters` |
+| `sensor_event` | `id`, `name`, `sensorState`, `windDigital`, `rainDigital`, `tempDigital`, `lightDigital`, `tempAnalog`, `windAnalog`, `sun1Analog`, `sun2Analog`, `sun3Analog`, `dayLightAnalog`, `parameters` |
+| `sender_event` | `id`, `senderName`, `event`, `parameters` |
+| `dutycycle_event` | `mode`, `traffic` |
+| `log_event` | `name`, `logCode`, `logDescription`, `logStamp`, `logType`, `logValue`, `parameters` |
+| `sender_teach_event` | `name`, `senderId`, `senderEvent`, `teachState`, `timeLeft`, `parameters` |
+| `sensor_teach_event` | `name`, `foundId`, `teachState`, `timeLeft`, `parameters` |
+| `device_scan_event` | `name`, `foundIds`, `noNewDevices`, `scanState`, `parameters` |
+| `unknown_event` | none |
+
 ## Troubleshooting
 - No devices found: verify the USB port is available and not locked by another process.
 - Wrong position shown: enable `open_close_fix` in the integration options if your covers report 99/1 instead of 100/0 at the limits.
 - Logs: filter HA logs for `custom_components.selve`.
 
 ## Notes
-- Tested with `python-selve-new` 2.5.0.
+- The `python-selve-new` version is pinned in `custom_components/selve/manifest.json`.
 - 99 services covering the complete Selve USB-RF Gateway protocol.
 - Contributions and issues welcome via the GitHub issue tracker.
 
 ## Known limitations
-- Only covers (and related groups) are exposed as entities; other device types may be available via services but not as native HA entities.
-- Gateway must be reachable via a local serial/USB port; no network transport is supported.
+- Covers (and groups), binary sensors for Commeo devices and a duty-cycle sensor are exposed as entities; other device types may be available via services but not as native HA entities.
+- The gateway is reached via a serial/USB port or a `socket://` URL (e.g. ESPHome serial proxy).
 - Iveo support is command-based (one-way); state reporting is limited compared to Commeo.

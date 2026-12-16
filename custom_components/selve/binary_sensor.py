@@ -1,22 +1,18 @@
 from .const import DOMAIN, via_gateway
 import logging
-import asyncio
-from selve import Selve, PortError
+from selve import Selve
 from selve.util.protocol import DayMode
 
-from homeassistant.const import CONF_PORT
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.exceptions import PlatformNotReady
 from homeassistant.core import HomeAssistant
 from homeassistant.core import callback
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers import device_registry
 from .const import DOMAIN
 
 DEPENDENCIES = ["selve"]
@@ -60,12 +56,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
     discovery_info=None,
 ):
-    selve: Selve = hass.data[DOMAIN][config_entry.data[CONF_PORT]].controller
-    # try:
-    #     selve.pingGateway() #gateway should already be discovered by cover platform, just ping to make sure
-    # except PortError as ex:
-    #     _LOGGER.exception("Error when trying to connect to the selve gateway")
-    #     raise PlatformNotReady(f"Connection error while connecting to gateway: {ex}") from ex
+    selve: Selve = hass.data[DOMAIN][config_entry.entry_id].controller
 
     devicelist = []
     # Sensors can only be available for commeo devices, due to lack of return channel on iveo

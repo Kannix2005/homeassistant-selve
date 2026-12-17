@@ -16,6 +16,7 @@ from homeassistant.components.cover import (
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoredExtraData, RestoreEntity
 from .const import DOMAIN
 
 DEPENDENCIES = ["selve"]
@@ -59,7 +60,7 @@ async def async_setup_entry(
     async_add_entities(devicelist, True)
 
 
-class SelveCover(CoverEntity):
+class SelveCover(CoverEntity, RestoreEntity):
     """Representation a Selve Cover."""
 
     def __init__(self, device, selve, config_entry) -> None:
@@ -99,8 +100,20 @@ class SelveCover(CoverEntity):
     async def async_added_to_hass(self) -> None:
         """Run when this Entity has been added to HA."""
         # Values are already fresh from the gateway discovery at startup,
-        # no extra serial round-trip needed here.
+        # no extra serial round-trip needed here. IVEO is one-way: the gateway
+        # does not know the position, so use the one from before the restart.
+        if self.isIveo and (last := await self.async_get_last_extra_data()):
+            value = last.as_dict().get("value")
+            self.selve_device.value = value
+            self.selve_device.targetValue = value
         self.selve.register_callback(self._on_device_update)
+
+    @property
+    def extra_restore_state_data(self) -> RestoredExtraData | None:
+        """Position to restore; unlike the state also valid while unavailable."""
+        if not self.isIveo:
+            return None
+        return RestoredExtraData({"value": self.selve_device.value})
 
     async def async_will_remove_from_hass(self) -> None:
         """Entity being removed from hass."""

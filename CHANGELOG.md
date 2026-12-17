@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.4.1] - 2026-12-17
+
+### Fixed
+- **IVEO covers keep their position across restarts and reloads.** IVEO is one-way, so the gateway does not know where the cover is, and every restart showed it as open. The last known position is now restored, including "unknown" after a stop halfway. The first start after this update has nothing to restore yet, so it still shows open until the cover is driven once. Commeo covers are not affected, their position comes from the gateway.
+
 ## [3.4.0] - 2026-12-17
 
 ### Fixed

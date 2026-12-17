@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [3.4.0] - 2026-12-16
+## [3.4.0] - 2026-12-17
 
 ### Fixed
 - **Covers no longer start moving again after a stop.** This affected Selve groups and IVEO covers, and Commeo covers that were stopped by an obstacle or a wall switch right after starting (python-selve-new 2.6.0).

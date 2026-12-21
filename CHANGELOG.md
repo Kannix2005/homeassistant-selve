@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.4.2] - 2026-12-21
+
+### Fixed
+- **`group_write` puts the chosen actuators into the group.** It used their position in the list instead of their ids: "3,5" wrote the actuators 1 and 2. Ids outside 0-63 and non-numbers are rejected now; a list is accepted as well as a comma-separated text.
+
+### Changed
+- `group_read` also returns the member ids as a list (`ids`), next to the raw mask.
+
 ## [3.4.1] - 2026-12-17
 
 ### Fixed

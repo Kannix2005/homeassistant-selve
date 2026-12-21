@@ -15,7 +15,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from selve import Selve, DutyCycleResponse, SenderEventResponse, CommeoDeviceEventResponse, SensorEventResponse, LogEventResponse, SenderTeachResultResponse, SensorTeachResultResponse, DeviceScanResultResponse, DeviceFunctions, DeviceType, SelveTypes, MovementState
-from selve import DeviceCommandType, DriveCommandIveo, SenSimCommandType
+from selve import DeviceCommandType, DriveCommandIveo, SenSimCommandType, Util
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -148,6 +148,13 @@ _DRIVE_TYPE = {vol.Required("type"): vol.In(["DEVICE", "COMMEO", "IVEO"])}
 _LABEL = {vol.Required("id"): _NUMBER, vol.Required("label"): cv.string}
 _COMMAND = {vol.Optional("command", default="MANUAL"): _enum(DeviceCommandType)}
 
+
+def _actuator_ids(value):
+    """Actuator ids of a group: "3,5" or a list; an empty string is no member."""
+    if isinstance(value, str):
+        value = [part for part in value.split(",")] if value.strip() else []
+    return [vol.All(vol.Coerce(int), vol.Range(min=0, max=63))(v) for v in cv.ensure_list(value)]
+
 # Every registered service with its input schema (None: no fields).
 # Defaults and required fields follow services.yaml.
 SERVICE_SCHEMAS = {
@@ -203,7 +210,7 @@ SERVICE_SCHEMAS = {
     "command_result": None,
 
     "group_read": _schema(_ID),
-    "group_write": _schema({**_ID, vol.Required("ids"): cv.string, vol.Required("name"): cv.string}),
+    "group_write": _schema({**_ID, vol.Required("ids"): _actuator_ids, vol.Required("name"): cv.string}),
     "group_get_ids": None,
     "group_delete": _schema(_ID),
     "group_move_up": _schema({**_ID, **_COMMAND}),
@@ -952,6 +959,7 @@ class SelveGateway(object):
         return {
             "id": response.id,
             "mask": response.mask,
+            "ids": Util.b64_mask_to_list(response.mask),
             "name": response.groupName,
         }
     
@@ -960,10 +968,8 @@ class SelveGateway(object):
     ) -> None:
         """"""
         id = int(service.data["id"])
-        ids = str(service.data["ids"]).split(",")
-        iddict = dict(enumerate(ids, start=1))
         name = str(service.data["name"])
-        response = await self.controller.groupWrite(id, iddict, name)
+        response = await self.controller.groupWrite(id, service.data["ids"], name)
 
         return {
             "state": response,

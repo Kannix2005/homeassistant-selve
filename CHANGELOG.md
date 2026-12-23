@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [3.5.0] - unreleased
+## [3.5.0] - 2026-12-23
 
 ### Added
 - **Transmitters are devices with an event entity.** Every transmitter ("sender") stored in the gateway appears with one event entity that shows the last key: up, down, stop, intermediate position 1/2 (called or saved), the AUTO/MAN switch and SELECT. Wall switches and remotes can trigger automations without listening to `selve_event`, which stays as it is.

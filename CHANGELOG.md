@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.5.1] - unreleased
+
+### Changed
+- **Deleting an entry also removes it from Home Assistant.** `device_delete`, `group_delete`, `sender_delete` and `iveo_factory_reset` (and so the Selve Configurator) remove the device with its entities when the gateway has deleted the entry. With 3.5.0 it became unavailable and had to be deleted by hand. Custom names and areas of the device are dropped, otherwise Home Assistant would give them to the next entry with the same id. Entries deleted elsewhere still become unavailable and can be deleted in Home Assistant.
+
 ## [3.5.0] - 2026-12-23
 
 ### Added

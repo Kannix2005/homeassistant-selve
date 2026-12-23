@@ -14,6 +14,7 @@ from homeassistant.const import CONF_PORT
 from homeassistant.helpers import config_validation as cv
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from selve import Selve, DutyCycleResponse, SenderEventResponse, CommeoDeviceEventResponse, SensorEventResponse, LogEventResponse, SenderTeachResultResponse, SensorTeachResultResponse, DeviceScanResultResponse, DeviceFunctions, DeviceType, SelveTypes, MovementState
 from selve import DeviceCommandType, DriveCommandIveo, SenSimCommandType, TeachState, Util
@@ -421,6 +422,21 @@ class SelveGateway(object):
         if any((DOMAIN, f"{type.value}{id}") in device.identifiers for device in devices):
             await self._load(id, type)
 
+    def _remove(self, id, type):
+        """Remove the device of an entry the user deleted, and with it its entities.
+
+        HA restores what the user had set when the id is used again. That would
+        give the next group in this slot the name of the deleted one.
+        """
+        devices, entities = dr.async_get(self.hass), er.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(devices, self.config_entry.entry_id):
+            if (DOMAIN, f"{type.value}{id}") not in device.identifiers:
+                continue
+            for entity in er.async_entries_for_device(entities, device.id, include_disabled_entities=True):
+                entities.async_update_entity(entity.entity_id, name=None, area_id=None)
+            devices.async_update_device(device.id, name_by_user=None, area_id=None)
+            devices.async_remove_device(device.id)
+
     async def _load_taught_sender(self, id):
         if not await self._load(id, SelveTypes.SENDER):
             self._taught_sender = None
@@ -765,6 +781,8 @@ class SelveGateway(object):
         """"""
         id = int(service.data["id"])
         response = await self.controller.deviceDelete(id)
+        if response:
+            self._remove(id, SelveTypes.DEVICE)
 
         return {
             "state": response,
@@ -1055,6 +1073,8 @@ class SelveGateway(object):
         """"""
         id = int(service.data["id"])
         response = await self.controller.groupDelete(id)
+        if response:
+            self._remove(id, SelveTypes.GROUP)
 
         return {
             "state": response,
@@ -1189,6 +1209,8 @@ class SelveGateway(object):
         """"""
         id = int(service.data["id"])
         response = await self.controller.iveoFactoryReset(id)
+        if response:
+            self._remove(id, SelveTypes.IVEO)
 
         return {
             "state": response,
@@ -1467,6 +1489,8 @@ class SelveGateway(object):
         """"""
         id = int(service.data["id"])
         response = await self.controller.senderDelete(id)
+        if response:
+            self._remove(id, SelveTypes.SENDER)
 
         return {
             "state": response,

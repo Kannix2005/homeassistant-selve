@@ -78,7 +78,7 @@ conditions:
 
 ### New and deleted entries
 - Actuators, groups, Iveo channels and transmitters created through the services get their entities without a reload. Changes made with other software show up after reloading the integration.
-- After deleting an entry in the gateway (e.g. `selve.device_delete`) its entities are unavailable. Remove the device in Home Assistant with "Delete" on the device page. This is only possible while the integration is loaded and for entries the gateway no longer has.
+- Deleting an entry with the services (e.g. `selve.device_delete`) also removes its device from Home Assistant, including custom names and areas. If it was deleted elsewhere, e.g. with other software, its entities become unavailable (at the latest after reloading the integration); remove the device with "Delete" on the device page. This is only possible while the integration is loaded and for entries the gateway no longer has.
 
 ### Gateway services
 | Service | Purpose |

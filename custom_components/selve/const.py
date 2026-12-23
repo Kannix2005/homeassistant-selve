@@ -1,8 +1,47 @@
 """Constants for the selvetest integration."""
 
+from homeassistant.core import callback
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 DOMAIN = "selve"
+
+_FALLBACK_NAMES = {"device": "Cover", "iveo": "Iveo", "group": "Group", "sender": "Sender"}
+
+
+def entry_name(device) -> str:
+    """Name from the gateway, or e.g. "Sender 3" for an unnamed entry."""
+    return device.name or f"{_FALLBACK_NAMES[device.device_type.value]} {device.id}"
+
+
+def signal_loaded(config_entry) -> str:
+    """Dispatcher signal with an entry that was created or rewritten by a service."""
+    return f"{DOMAIN}_loaded_{config_entry.entry_id}"
+
+
+def add_loaded_entities(hass, config_entry, async_add_entities, create) -> None:
+    """Add the entities of entries that are created while HA is running.
+
+    ``create`` returns the entities for one gateway entry.
+    """
+    platform = entity_platform.async_get_current_platform()
+
+    @callback
+    def _loaded(device) -> None:
+        present = {entity.unique_id: entity for entity in platform.entities.values()}
+        new = []
+        for entity in create(device):
+            if entity.unique_id not in present:
+                new.append(entity)
+            elif hasattr(entity, "_name"):
+                # rewritten, or the id is used again: the name may be a new one
+                present[entity.unique_id]._name = entity._name
+        async_add_entities(new)
+
+    config_entry.async_on_unload(
+        async_dispatcher_connect(hass, signal_loaded(config_entry), _loaded)
+    )
 
 
 def via_gateway(selve) -> dict:

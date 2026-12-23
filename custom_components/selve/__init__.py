@@ -5,19 +5,23 @@ Support for Selve devices.
 from __future__ import annotations
 import asyncio
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, callback, ServiceResponse, SupportsResponse
-from .const import DOMAIN
+from .const import DOMAIN, entry_name, signal_loaded
 import logging
 import voluptuous as vol
 from homeassistant.const import CONF_PORT
 from homeassistant.helpers import config_validation as cv
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from selve import Selve, DutyCycleResponse, SenderEventResponse, CommeoDeviceEventResponse, SensorEventResponse, LogEventResponse, SenderTeachResultResponse, SensorTeachResultResponse, DeviceScanResultResponse, DeviceFunctions, DeviceType, SelveTypes, MovementState
-from selve import DeviceCommandType, DriveCommandIveo, SenSimCommandType, Util
+from selve import DeviceCommandType, DriveCommandIveo, SenSimCommandType, TeachState, Util
+from selve.util.errors import CommunicationError, PortError
 
 _LOGGER = logging.getLogger(__name__)
+
+PLATFORMS = ["cover", "binary_sensor", "sensor", "event"]
 
 CONFIG_SCHEMA = vol.Schema(
     {
@@ -39,6 +43,17 @@ async def async_setup(hass: HomeAssistant, config: dict):
         conf = {}
 
     hass.data[DOMAIN] = {}
+
+    # Registered once and independent of the entry: automations are validated
+    # against them, and a missing gateway gives a readable error.
+    for name in SERVICE_SCHEMAS:
+        hass.services.async_register(
+            DOMAIN,
+            name,
+            _service_handler(hass, name),
+            schema=SERVICE_SCHEMAS[name],
+            supports_response=SupportsResponse.NONE if name in _NO_RESPONSE else SupportsResponse.OPTIONAL,
+        )
 
     return True
 
@@ -75,14 +90,25 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
     # Platforms are unloaded exactly once here; async_reset() must not unload
     # them again — the double unload made every reload fail with
     # "require_restart" and left all entities unavailable.
-    unloaded = await hass.config_entries.async_unload_platforms(
-        entry, ["cover", "binary_sensor", "sensor"]
-    )
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
     if unloaded:
         await controller.async_reset()
         hass.data[DOMAIN].pop(entry.entry_id)
     return unloaded
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: ConfigEntry, device_entry: dr.DeviceEntry
+) -> bool:
+    """Allow deleting a device in HA once the gateway no longer has the entry."""
+    if entry.state is not ConfigEntryState.LOADED:
+        return False  # the entries of the gateway are not known
+    gateway = hass.data[DOMAIN][entry.entry_id]
+    in_use = {gateway.gatewayId} | {
+        f"{kind}{id}" for kind, entries in gateway.controller.devices.items() for id in entries
+    }
+    return not any(domain == DOMAIN and id in in_use for domain, id in device_entry.identifiers)
 
 
 def _serialize_event_value(v):
@@ -122,13 +148,23 @@ def _commeo_only(device_type):
         raise ServiceValidationError("Type IVEO is not supported by this service, use DEVICE or COMMEO")
 
 
-def _validated(handler):
-    """Report ValueError from the library (e.g. invalid label) as invalid input."""
+def _service_handler(hass, name):
+    """Run a service on the loaded gateway and report errors readably."""
     async def wrapper(service: ServiceCall):
+        gateway = next(
+            (gateway for gateway in reversed(hass.data[DOMAIN].values())
+             if gateway.config_entry.state is ConfigEntryState.LOADED),
+            None,
+        )
+        if gateway is None:
+            raise ServiceValidationError("The Selve gateway is not connected (integration not loaded)")
         try:
-            return await handler(service)
+            return await getattr(gateway, name)(service)
         except ValueError as ex:
+            # from the library, e.g. an invalid label
             raise ServiceValidationError(str(ex)) from ex
+        except (OSError, PortError, CommunicationError) as ex:
+            raise HomeAssistantError(f"No connection to the Selve gateway: {ex}") from ex
     return wrapper
 
 
@@ -142,6 +178,7 @@ def _schema(fields):
 
 
 _NUMBER = vol.Coerce(int)  # numbers come as int, float or numeric string
+_PERCENT = vol.All(_NUMBER, vol.Range(min=0, max=100))
 _ID = {vol.Required("id"): _NUMBER}
 _TYPE = {vol.Required("type"): _enum(SelveTypes)}
 _DRIVE_TYPE = {vol.Required("type"): vol.In(["DEVICE", "COMMEO", "IVEO"])}
@@ -194,14 +231,14 @@ SERVICE_SCHEMAS = {
         **_ID, vol.Required("address"): _NUMBER, vol.Required("name"): cv.string,
         vol.Required("type"): _enum(DeviceType)}),
     "device_update_values": _schema(_ID),
-    "device_set_value": _schema({**_ID, vol.Required("value"): _NUMBER, **_TYPE}),
-    "device_set_target_value": _schema({**_ID, vol.Required("value"): _NUMBER, **_TYPE}),
+    "device_set_value": _schema({**_ID, vol.Required("value"): _PERCENT, **_TYPE}),
+    "device_set_target_value": _schema({**_ID, vol.Required("value"): _PERCENT, **_TYPE}),
     "device_set_state": _schema({**_ID, vol.Required("state"): _enum(MovementState), **_TYPE}),
     "device_move_up": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND}),
     "device_move_down": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND}),
     "device_move_pos1": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND}),
     "device_move_pos2": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND}),
-    "device_move_pos": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND, vol.Optional("position", default=0): _NUMBER}),
+    "device_move_pos": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND, vol.Optional("position", default=0): _PERCENT}),
     "device_move_stop": _schema({**_ID, **_DRIVE_TYPE, **_COMMAND}),
     "device_move_step_up": _schema({**_ID, vol.Required("degrees"): _NUMBER, **_DRIVE_TYPE, **_COMMAND}),
     "device_move_step_down": _schema({**_ID, vol.Required("degrees"): _NUMBER, **_DRIVE_TYPE, **_COMMAND}),
@@ -273,6 +310,15 @@ SERVICE_SCHEMAS = {
     "firmware_update": None,
 }
 
+# Position the library assumes after an IVEO command (100 = closed, None = unknown)
+_IVEO_POSITION = {
+    DriveCommandIveo.UP: 0,
+    DriveCommandIveo.DOWN: 100,
+    DriveCommandIveo.POS1: 66,
+    DriveCommandIveo.POS2: 33,
+    DriveCommandIveo.STOP: None,
+}
+
 # update_all_devices never supported a response
 _NO_RESPONSE = {"update_all_devices"}
 
@@ -287,7 +333,7 @@ class SelveGateway(object):
         self.controller = None
         self.gatewayId = None
         self.gatewayFW = None
-        self._last_scan_result = None
+        self._taught_sender = None
 
     @property
     def port(self):
@@ -342,19 +388,42 @@ class SelveGateway(object):
         self.controller.register_event_callback(self._event_callback)
 
         await hass.config_entries.async_forward_entry_setups(
-            self.config_entry, ["cover", "binary_sensor", "sensor"]
+            self.config_entry, PLATFORMS
         )
 
-        for name in SERVICE_SCHEMAS:
-            hass.services.async_register(
-                DOMAIN,
-                name,
-                _validated(getattr(self, name)),
-                schema=SERVICE_SCHEMAS[name],
-                supports_response=SupportsResponse.NONE if name in _NO_RESPONSE else SupportsResponse.OPTIONAL,
-            )
-
         return True
+
+    async def _load(self, id, type):
+        """Make a new or rewritten gateway entry usable without a reload.
+
+        Only called for entries the user created. An event with an unknown id
+        does not create entities: a running search has temporary actuators.
+        """
+        device = await self.controller.loadDevice(id, type)
+        if device is None:
+            _LOGGER.warning(
+                "Could not read %s %s from the gateway, reload the integration to use it", type.name, id
+            )
+            return False
+        async_dispatcher_send(self.hass, signal_loaded(self.config_entry), device)
+        # After the entities: HA derives their displayed name from both names
+        # when the device is renamed.
+        dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.config_entry.entry_id,
+            identifiers={(DOMAIN, f"{type.value}{id}")},
+            name=entry_name(device),
+        )
+        return True
+
+    async def _show_label(self, id, type):
+        """Use a new label at once, but not for a found actuator that is not saved yet."""
+        devices = dr.async_entries_for_config_entry(dr.async_get(self.hass), self.config_entry.entry_id)
+        if any((DOMAIN, f"{type.value}{id}") in device.identifiers for device in devices):
+            await self._load(id, type)
+
+    async def _load_taught_sender(self, id):
+        if not await self._load(id, SelveTypes.SENDER):
+            self._taught_sender = None
 
     def _get_device(self, id, type):
         """Return a known device or tell the user that the id does not exist."""
@@ -393,7 +462,7 @@ class SelveGateway(object):
         response = await self.controller.resetGateway()
 
         return {
-            "state": True,
+            "state": response is not False,
         }
 
     
@@ -481,7 +550,7 @@ class SelveGateway(object):
         response = await self.controller.setEvents(eventDevice, eventSensor, eventSender, eventLogging, eventDuty)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def get_events(
@@ -583,26 +652,13 @@ class SelveGateway(object):
             self, service: ServiceCall
     ) -> None:
         """"""
-        response = await self.controller.scanResult()
+        response = _require(await self.controller.scanResult(), "device_scan_result")
 
-        if response and not isinstance(response, bool) and hasattr(response, 'foundIds'):
-            return {
-                "foundIds": response.foundIds,
-                "noNewDevices": response.noNewDevices,
-                "scanState": response.scanState,
-            }
-
-        # scanResult() always times out because the library's dispatch loop
-        # swallows DeviceScanResultResponse before resolving the future.
-        # The actual result flows via the event callback — use the cached value.
-        if self._last_scan_result is not None:
-            return {
-                "foundIds": self._last_scan_result.foundIds,
-                "noNewDevices": self._last_scan_result.noNewDevices,
-                "scanState": self._last_scan_result.scanState,
-            }
-
-        return {"foundIds": [], "noNewDevices": True, "scanState": 0}
+        return {
+            "foundIds": response.foundIds,
+            "noNewDevices": response.noNewDevices,
+            "scanState": response.scanState,
+        }
     
     async def device_save(
             self, service: ServiceCall
@@ -610,6 +666,8 @@ class SelveGateway(object):
         """"""
         id = int(service.data["id"])
         response = await self.controller.deviceSave(id)
+        if response:
+            await self._load(id, SelveTypes.DEVICE)
 
         return {
             "state": response,
@@ -682,6 +740,8 @@ class SelveGateway(object):
         id = int(service.data["id"])
         label = service.data["label"]
         response = await self.controller.deviceSetLabel(id, label)
+        if response:
+            await self._show_label(id, SelveTypes.DEVICE)
 
         return {
             "state": response,
@@ -719,6 +779,8 @@ class SelveGateway(object):
         name = service.data["name"]
         type = DeviceType[service.data["type"]]
         response = await self.controller.deviceWriteManual(id, address, name, type)
+        if response:
+            await self._load(id, SelveTypes.DEVICE)
 
         return {
             "state": response,
@@ -786,10 +848,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.moveDeviceUp(dev, command)
+        response = await self.controller.moveDeviceUp(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_down(
@@ -801,10 +863,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.moveDeviceDown(dev, command)
+        response = await self.controller.moveDeviceDown(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_pos1(
@@ -816,10 +878,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.moveDevicePos1(dev, command)
+        response = await self.controller.moveDevicePos1(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_pos2(
@@ -831,10 +893,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.moveDevicePos2(dev, command)
+        response = await self.controller.moveDevicePos2(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_pos(
@@ -848,10 +910,10 @@ class SelveGateway(object):
 
         _commeo_only(type)
         dev = self._get_device(id, type)
-        await self.controller.moveDevicePos(dev, position, command)
+        response = await self.controller.moveDevicePos(dev, position, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_stop(
@@ -863,10 +925,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.stopDevice(dev, command)
+        response = await self.controller.stopDevice(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_step_up(
@@ -880,10 +942,10 @@ class SelveGateway(object):
 
         _commeo_only(type)
         dev = self._get_device(id, type)
-        await self.controller.moveDeviceStepUp(dev, degrees, command)
+        response = await self.controller.moveDeviceStepUp(dev, degrees, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_move_step_down(
@@ -897,10 +959,10 @@ class SelveGateway(object):
 
         _commeo_only(type)
         dev = self._get_device(id, type)
-        await self.controller.moveDeviceStepDown(dev, degrees, command)
+        response = await self.controller.moveDeviceStepDown(dev, degrees, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_save_pos1(
@@ -913,10 +975,10 @@ class SelveGateway(object):
 
         _commeo_only(type)
         dev = self._get_device(id, type)
-        await self.controller.deviceSavePos1(dev, command)
+        response = await self.controller.deviceSavePos1(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def device_save_pos2(
@@ -929,10 +991,10 @@ class SelveGateway(object):
 
         _commeo_only(type)
         dev = self._get_device(id, type)
-        await self.controller.deviceSavePos2(dev, command)
+        response = await self.controller.deviceSavePos2(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def command_result(
@@ -970,6 +1032,8 @@ class SelveGateway(object):
         id = int(service.data["id"])
         name = str(service.data["name"])
         response = await self.controller.groupWrite(id, service.data["ids"], name)
+        if response:
+            await self._load(id, SelveTypes.GROUP)
 
         return {
             "state": response,
@@ -1005,10 +1069,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.moveGroupUp(dev, command)
+        response = await self.controller.moveGroupUp(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def group_move_down(
@@ -1020,10 +1084,10 @@ class SelveGateway(object):
         command = DeviceCommandType[service.data["command"]]
 
         dev = self._get_device(id, type)
-        await self.controller.moveGroupDown(dev, command)
+        response = await self.controller.moveGroupDown(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def group_stop(
@@ -1038,7 +1102,7 @@ class SelveGateway(object):
         response = await self.controller.stopGroup(dev, command)
 
         return {
-            "state": True,
+            "state": response is not False,
         }
     
     async def iveo_set_repeater(
@@ -1063,15 +1127,8 @@ class SelveGateway(object):
         """"""
         response = _require(await self.controller.iveoGetRepeater(), "iveo_get_repeater")
 
-        conf = "NONE"
-        if response.repeaterState == 1:
-            conf = "SINGLEREPEAT"
-        if response.repeaterState == 2:
-            conf = "MULTIREPEAT"
-
-
         return {
-            "repeater_state": conf,
+            "repeater_state": response.repeaterState.name,
         }
     
     async def iveo_set_label(
@@ -1081,6 +1138,8 @@ class SelveGateway(object):
         id = int(service.data["id"])
         label = service.data["label"]
         response = await self.controller.iveoSetLabel(id, label)
+        if response:
+            await self._show_label(id, SelveTypes.IVEO)
 
         return {
             "state": response,
@@ -1094,6 +1153,8 @@ class SelveGateway(object):
         activity = int(service.data["activity"])
         type = DeviceType[service.data["type"]]
         response = await self.controller.iveoSetType(id, activity, type)
+        if response and activity:
+            await self._load(id, SelveTypes.IVEO)
 
         return {
             "state": response,
@@ -1162,6 +1223,10 @@ class SelveGateway(object):
         id = int(service.data["id"])
         command = DriveCommandIveo[service.data["command"]]
         response = await self.controller.iveoCommandManual(id, command)
+        if response and command in _IVEO_POSITION and id in self.controller.devices[SelveTypes.IVEO.value]:
+            # IVEO never reports a position, so the cover has to be told.
+            self.controller.setDeviceValue(id, _IVEO_POSITION[command], SelveTypes.IVEO)
+            self.controller.setDeviceTargetValue(id, _IVEO_POSITION[command], SelveTypes.IVEO)
 
         return {
             "state": response,
@@ -1389,6 +1454,8 @@ class SelveGateway(object):
         id = int(service.data["id"])
         label = service.data["label"]
         response = await self.controller.senderSetLabel(id, label)
+        if response:
+            await self._show_label(id, SelveTypes.SENDER)
 
         return {
             "state": response,
@@ -1415,6 +1482,8 @@ class SelveGateway(object):
         reset_count = int(service.data["reset_count"])
         name = service.data["name"]
         response = await self.controller.senderWriteManual(id, address, channel, reset_count, name)
+        if response:
+            await self._load(id, SelveTypes.SENDER)
 
         return {
             "state": response,
@@ -1750,6 +1819,15 @@ class SelveGateway(object):
                 "timeLeft": response.timeLeft
             }
 
+            # The success may be reported more than once.
+            if response.teachState is not TeachState.END_SUCCESS:
+                self._taught_sender = None
+            elif response.senderId >= 0 and response.senderId != self._taught_sender:
+                self._taught_sender = response.senderId
+                self.config_entry.async_create_background_task(
+                    self.hass, self._load_taught_sender(response.senderId), "selve load taught sender"
+                )
+
         if isinstance(response, SensorTeachResultResponse):
             
             event_data = {
@@ -1763,7 +1841,6 @@ class SelveGateway(object):
             }
 
         if isinstance(response, DeviceScanResultResponse):
-            self._last_scan_result = response
             event_data = {
                 "device_id": self.gatewayId,
                 "type": "device_scan_event",

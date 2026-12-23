@@ -13,6 +13,7 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 - Direct USB control, no cloud required.
 - Cover support (shutters/blinds/awnings), groups, positions, and Commeo tilt.
 - Devices and groups known to the gateway are read from it at startup; serial ports are offered in a list, or enter a `socket://host:port` URL.
+- Transmitters (wall switches, remotes) taught to the gateway as devices with an event entity for their keys.
 - Binary sensors per Commeo device (alarms, unreachable, overload, ...) and a diagnostic RF duty-cycle sensor.
 - Option `open_close_fix` to clamp near-boundary cover positions for correct open/closed reporting.
 - Extra attributes (gateway state, target value, communication type).
@@ -35,7 +36,9 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 ## Setup
 1. In HA: Settings → Devices & Services → “Add integration” → “Selve NG”.
 2. Select the serial port from the list or enter it manually (e.g. `/dev/ttyUSB0` or `socket://192.168.1.10:6638`). The port is checked for a Selve gateway before the entry is created.
-3. Finish: cover entities are created per device/group.
+3. Finish: cover entities are created per device/group, event entities per transmitter.
+
+Only one gateway can be set up.
 
 ### Options
 - `open_close_fix`: Clamp cover positions near boundaries for correct state reporting.
@@ -44,7 +47,38 @@ Local control of Selve USB-RF gateways and covers (Commeo/Iveo/Groups) via `pyth
 
 ## Usage
 - **Cover control**: standard cover entities support `set_cover_position`; Commeo devices also support tilt.
+- **Transmitters**: see [below](#transmitters).
+- **Refused commands**: if the gateway refuses a command or does not answer, cover actions raise an error and the services return `state: false`.
 - **Services** (Developer Tools → Services): see tables below. Cover movement uses standard HA cover services.
+
+### Transmitters
+Every transmitter ("sender") stored in the gateway is a device with one event entity. Its state is the time of the last key press, the attribute `event_type` is the key:
+
+| `event_type` | Meaning |
+| --- | --- |
+| `driveup` / `drivedown` / `stop` | Up, down and stop key. |
+| `pos1` / `pos2` | Intermediate position 1 / 2 called. |
+| `savepos1` / `savepos2` | Intermediate position 1 / 2 saved. |
+| `auto` / `man` | Slide switch set to AUTO / MAN. |
+| `select` | SELECT key (the gateway was selected). |
+
+To add one, call `selve.sender_teach_start`, then select the gateway with the transmitter's SELECT key and confirm with PROG. The device appears as soon as the gateway reports success.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.wall_switch
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.wall_switch
+    attribute: event_type
+    state: driveup
+```
+
+### New and deleted entries
+- Actuators, groups, Iveo channels and transmitters created through the services get their entities without a reload. Changes made with other software show up after reloading the integration.
+- After deleting an entry in the gateway (e.g. `selve.device_delete`) its entities are unavailable. Remove the device in Home Assistant with "Delete" on the device page. This is only possible while the integration is loaded and for entries the gateway no longer has.
 
 ### Gateway services
 | Service | Purpose |
@@ -159,6 +193,8 @@ Gateway events are fired on the HA event bus as `selve_event`. Every event carri
 - Contributions and issues welcome via the GitHub issue tracker.
 
 ## Known limitations
-- Covers (and groups), binary sensors for Commeo devices and a duty-cycle sensor are exposed as entities; other device types may be available via services but not as native HA entities.
+- Covers (and groups), binary sensors for Commeo devices, event entities for transmitters and a duty-cycle sensor are exposed as entities. Sensors and sensor simulations are only available via services and `selve_event`. Switch, dimmer and heating actuators appear as covers.
+- One gateway per Home Assistant instance.
+- Groups have no position of their own, and Iveo positions are assumed from the last command.
 - The gateway is reached via a serial/USB port or a `socket://` URL (e.g. ESPHome serial proxy).
 - Iveo support is command-based (one-way); state reporting is limited compared to Commeo.

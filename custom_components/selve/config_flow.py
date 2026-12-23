@@ -135,6 +135,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     options=options_data,
                     unique_id=new_port,
                 )
+                if not self.config_entry.update_listeners:
+                    # Not set up (waiting for the next retry): no listener
+                    # reloads the entry, so do it here.
+                    self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
                 return self.async_abort(reason="reconfigure_successful")
 
         ports = await self.hass.async_add_executor_job(_get_serial_ports)

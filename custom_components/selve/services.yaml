@@ -204,6 +204,8 @@ device_set_value:
       required: true
       selector:
         number:
+          min: 0
+          max: 100
     type:
       required: true
       default: DEVICE
@@ -233,6 +235,8 @@ device_set_target_value:
       required: true
       selector:
         number:
+          min: 0
+          max: 100
     type:
       required: true
       default: DEVICE

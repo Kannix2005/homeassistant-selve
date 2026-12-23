@@ -1,7 +1,7 @@
 """
 Support for Selve cover - shutters etc.
 """
-from .const import DOMAIN, via_gateway
+from .const import DOMAIN, add_loaded_entities, entry_name, via_gateway
 import logging
 from selve import Selve
 
@@ -59,6 +59,12 @@ async def async_setup_entry(
 
     async_add_entities(devicelist, True)
 
+    add_loaded_entities(
+        hass, config_entry, async_add_entities,
+        lambda device: [SelveCover(device, selve, config_entry)]
+        if device.device_type.value in ("device", "iveo", "group") else [],
+    )
+
 
 class SelveCover(CoverEntity, RestoreEntity):
     """Representation a Selve Cover."""
@@ -68,7 +74,10 @@ class SelveCover(CoverEntity, RestoreEntity):
         self.selve_device.openState = 50
         self.selve = selve
         self._config_entry = config_entry
-        self._name = str(self.selve_device.name)
+        self._name = entry_name(self.selve_device)
+        self._kind = self.selve_device.device_type.value
+        # Fixed: the registry must never see another id for the same cover.
+        self._unique_id = self._kind + str(self.selve_device.id)
 
     @property
     def open_close_fix(self) -> bool:
@@ -77,11 +86,13 @@ class SelveCover(CoverEntity, RestoreEntity):
 
     @property
     def available(self) -> bool:
-        """Bind availability to the gateway connection.
+        """Bind availability to the gateway connection and the gateway's entry.
 
         Without this, entities on a dead gateway kept their last (frozen)
         state for hours and commands vanished without any visible failure.
         """
+        if self.selve_device.id not in self.selve.devices[self._kind]:
+            return False  # deleted
         connected = getattr(self.selve, "connected", None)
         if connected is None:  # older library without the property
             return True
@@ -90,7 +101,7 @@ class SelveCover(CoverEntity, RestoreEntity):
     @property
     def unique_id(self):
         """Return the unique id base on the id returned by gateway."""
-        return str(self.selve_device.device_type.value) + str(self.selve_device.id)
+        return self._unique_id
 
     @property
     def name(self):
@@ -129,6 +140,11 @@ class SelveCover(CoverEntity, RestoreEntity):
                 != self.selve_device.device_type
             ):
                 return
+            if self.isIveo and device is not self.selve_device:
+                # read again from the gateway, which does not know the position
+                device.state = self.selve_device.state
+                device.value = self.selve_device.value
+                device.targetValue = self.selve_device.targetValue
             # discovery may replace the stored object - follow it
             self.selve_device = device
         self.async_write_ha_state()
@@ -140,7 +156,7 @@ class SelveCover(CoverEntity, RestoreEntity):
 
         # self.controller.updateAllDevices()
 
-        if self.isCommeo:
+        if self.isCommeo and not self.isGroup:
             await self.selve.updateCommeoDeviceValuesAsync(self.selve_device.id)
 
     @property
@@ -314,9 +330,9 @@ class SelveCover(CoverEntity, RestoreEntity):
 
         if self.isGroup:
             return {
-                "value": 50,
+                "value": None,
                 "tiltValue": 0,
-                "targetValue": 50,
+                "targetValue": None,
                 "communicationType": self.selve_device.communicationType.name
                 if self.selve_device.communicationType.name
                 else "",
@@ -340,11 +356,16 @@ class SelveCover(CoverEntity, RestoreEntity):
         toast, and automations abort on a raw traceback.
         """
         try:
-            await coro
+            accepted = await coro
         except Exception as ex:
             raise HomeAssistantError(
                 f"{description} failed for {self._name}: {ex}"
             ) from ex
+        # None: not sent because a newer command replaced it
+        if accepted is False:
+            raise HomeAssistantError(
+                f"{description} failed for {self._name}: the gateway refused the command or did not answer"
+            )
 
     async def async_open_cover(self, **kwargs):
         """Open the cover."""

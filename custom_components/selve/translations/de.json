@@ -47,6 +47,29 @@
             "reconfigure_successful": "Port geändert, die Integration wird neu geladen."
         }
     },
+    "entity": {
+        "event": {
+            "sender": {
+                "state_attributes": {
+                    "event_type": {
+                        "name": "Taste",
+                        "state": {
+                            "driveup": "Auf",
+                            "drivedown": "Ab",
+                            "stop": "Stopp",
+                            "pos1": "Zwischenposition 1",
+                            "pos2": "Zwischenposition 2",
+                            "savepos1": "Zwischenposition 1 gespeichert",
+                            "savepos2": "Zwischenposition 2 gespeichert",
+                            "auto": "Schalter auf AUTO",
+                            "man": "Schalter auf MAN",
+                            "select": "Auswahltaste (SELECT)"
+                        }
+                    }
+                }
+            }
+        }
+    },
     "selector": {
         "function": {
             "options": {

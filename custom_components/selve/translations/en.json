@@ -47,6 +47,29 @@
             "reconfigure_successful": "Port changed, the integration is reloading."
         }
     },
+    "entity": {
+        "event": {
+            "sender": {
+                "state_attributes": {
+                    "event_type": {
+                        "name": "Key",
+                        "state": {
+                            "driveup": "Up",
+                            "drivedown": "Down",
+                            "stop": "Stop",
+                            "pos1": "Intermediate position 1",
+                            "pos2": "Intermediate position 2",
+                            "savepos1": "Intermediate position 1 saved",
+                            "savepos2": "Intermediate position 2 saved",
+                            "auto": "Switch set to AUTO",
+                            "man": "Switch set to MAN",
+                            "select": "SELECT key"
+                        }
+                    }
+                }
+            }
+        }
+    },
     "selector": {
         "function": {
             "options": {
@@ -108,7 +131,7 @@
                 "POS1": "Move to the intermediate position 1 set in the actuator",
                 "POS2": "Move to intermediate position 2 set in the actuator",
                 "LEARNTELEGRAMSENT": "Learn telegram was sent",
-                "TEACHELEGRAMSENT": "Teach telegram was sent"
+                "TEACHTELEGRAMSENT": "Teach telegram was sent"
             }
         },
         "config": {

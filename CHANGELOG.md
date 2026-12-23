@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.5.0] - unreleased
+
+### Added
+- **Transmitters are devices with an event entity.** Every transmitter ("sender") stored in the gateway appears with one event entity that shows the last key: up, down, stop, intermediate position 1/2 (called or saved), the AUTO/MAN switch and SELECT. Wall switches and remotes can trigger automations without listening to `selve_event`, which stays as it is.
+- **New actuators, groups, IVEO channels and transmitters are usable without a reload** when they are created through the services, including a transmitter that was just taught in. A rewritten group uses its new members at once (it drove correctly, but the states of the old members were refreshed), and a new label is shown at once.
+- **Deleted entries can be removed.** Their entities become unavailable immediately, and Home Assistant now offers to delete the device. Before, the covers looked usable until the next reload and their devices could not be removed at all. The gateway itself and entries it still has cannot be deleted this way.
+
+### Fixed
+- **Refused commands are reported.** Covers raise an error and the drive, group, save-position, `set_events` and `reset` services return `state: false` when the gateway refuses a command, reports a fault or does not answer. Until now they always reported success. A command that a newer one replaced is not an error. **Automations now stop at a refused cover command unless `continue_on_error` is set.**
+- **No more duplicate covers after a restart while a cover is moving.** An event during the start changed the unique id, so Home Assistant created a second set of entities and the original ones were unavailable. Leftover duplicates can now be deleted as devices.
+- Services called while the gateway is not loaded report that instead of claiming success (`reset` did not return for up to 30 s). They also exist before the first successful connection.
+- A missing serial port gives a readable error in the services instead of "unknown error".
+- Changing the port while the integration is waiting for its next connection attempt takes effect immediately.
+- `device_move_pos`, `device_set_value` and `device_set_target_value` reject values outside 0-100. Position 150 was sent to the gateway as an invalid number.
+- `iveo_get_repeater` returned `NONE` whatever was configured.
+- `iveo_command_manual` updates the position of the cover. It stayed "open" after a DOWN.
+- `device_scan_result` reports an error when the gateway does not answer. It returned the result of an earlier search.
+- The duty-cycle sensor becomes unavailable when the connection is lost, like all other entities.
+- Groups no longer query the actuator that happens to have the same id, and their attributes `value` and `targetValue` are empty instead of a made-up 50.
+- Unnamed entries are called e.g. "Cover 3" or "Group 1" instead of "None". Existing entity ids do not change.
+
+### Changed
+- Only one gateway can be set up. Ids and services do not distinguish between gateways, so with a second one covers were missing and services drove the wrong gateway. Existing entries keep working.
+- Requires python-selve-new 2.6.1.
+
 ## [3.4.2] - 2026-12-21
 
 ### Fixed

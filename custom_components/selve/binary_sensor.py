@@ -1,4 +1,4 @@
-from .const import DOMAIN, via_gateway
+from .const import DOMAIN, add_loaded_entities, entry_name, via_gateway
 import logging
 from selve import Selve
 from selve.util.protocol import DayMode
@@ -70,15 +70,24 @@ async def async_setup_entry(
                 pass
     async_add_entities(devicelist, True)
 
+    add_loaded_entities(
+        hass, config_entry, async_add_entities,
+        lambda device: [SelveSensor(device, selve, description) for description in BINARY_SENSORS_TYPES]
+        if device.device_type.value == "device" else [],
+    )
+
 
 class SelveSensor(BinarySensorEntity):
     def __init__(
         self, device, selve, description: BinarySensorEntityDescription
     ) -> None:
         self.selve_device = device
-        self._name = f"{str(self.selve_device.name)}  {description.name}"
+        self._name = f"{entry_name(self.selve_device)}  {description.name}"
         self.selve = selve
         self.description = description
+        self._kind = self.selve_device.device_type.value
+        # Fixed: the registry must never see another id for the same device.
+        self._device_id = self._kind + str(self.selve_device.id)
 
     async def async_added_to_hass(self) -> None:
         """Run when this Entity has been added to HA."""
@@ -90,7 +99,9 @@ class SelveSensor(BinarySensorEntity):
 
     @property
     def available(self) -> bool:
-        """Bind availability to the gateway connection."""
+        """Bind availability to the gateway connection and the gateway's entry."""
+        if self.selve_device.id not in self.selve.devices[self._kind]:
+            return False  # deleted
         connected = getattr(self.selve, "connected", None)
         if connected is None:
             return True
@@ -116,13 +127,9 @@ class SelveSensor(BinarySensorEntity):
         return DeviceInfo(
             identifiers={
                 # Serial numbers are unique identifiers within a specific domain
-                (
-                    DOMAIN,
-                    str(self.selve_device.device_type.value)
-                    + str(self.selve_device.id),
-                )
+                (DOMAIN, self._device_id)
             },
-            name=str(self.selve_device.name),
+            name=entry_name(self.selve_device),
             manufacturer="Selve",
             model=self.selve_device.communicationType.name,
             sw_version="1",
@@ -137,11 +144,7 @@ class SelveSensor(BinarySensorEntity):
     @property
     def unique_id(self):
         """Return the unique id base on the id returned by gateway."""
-        return (
-            str(self.selve_device.device_type.value)
-            + str(self.selve_device.id)
-            + self.description.key
-        )
+        return self._device_id + self.description.key
 
     @property
     def name(self):

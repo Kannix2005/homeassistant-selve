@@ -57,9 +57,17 @@ class SelveDutyCycleSensor(SensorEntity):
     async def async_added_to_hass(self) -> None:
         """Subscribe to gateway events (duty-cycle updates arrive here)."""
         self.selve.register_event_callback(self._on_event)
+        self.selve.register_callback(self._on_update)
 
     async def async_will_remove_from_hass(self) -> None:
         self.selve.remove_event_callback(self._on_event)
+        self.selve.remove_callback(self._on_update)
+
+    @callback
+    def _on_update(self, device=None) -> None:
+        """No device: the connection changed, and with it the availability."""
+        if device is None:
+            self.async_write_ha_state()
 
     @callback
     def _on_event(self, response) -> None:
